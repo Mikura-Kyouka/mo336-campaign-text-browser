@@ -1,0 +1,255 @@
+import { readingSections } from './reading.js';
+import { englishPaths, importCampaigns, installationPaths, selectInstallationFiles } from './import-campaigns.js';
+
+const main = document.querySelector('main');
+const importPanel = document.querySelector('#import-panel');
+const mixInput = document.querySelector('#local-mixes');
+const iniInput = document.querySelector('#local-ini');
+const englishInput = document.querySelector('#english-mixes');
+const clearEnglish = document.querySelector('#clear-english');
+const importButton = document.querySelector('#import-button');
+const importStatus = document.querySelector('#import-status');
+const missions = document.querySelector('#missions');
+const missionFilter = document.querySelector('#mission-filter');
+const lineFilter = document.querySelector('#line-filter');
+const hideChinese = document.querySelector('#hide-zh');
+const rawView = document.querySelector('#raw-view');
+const sectionIndex = document.querySelector('#section-index');
+const sectionLinks = document.querySelector('#section-links');
+const sectionSelect = document.querySelector('#section-select');
+const linesElement = document.querySelector('#lines');
+const title = document.querySelector('#title');
+const subtitle = document.querySelector('#subtitle');
+const group = document.querySelector('#group');
+const count = document.querySelector('#count');
+const missionCode = document.querySelector('#mission-code');
+const missionPosition = document.querySelector('#mission-position');
+const factionButtons = document.querySelectorAll('[data-faction-filter]');
+const catalogDrawer = document.querySelector('#catalog-drawer');
+const catalogToggle = document.querySelector('#catalog-toggle');
+const compactLayout = window.matchMedia('(max-width: 760px)');
+let catalog = [];
+let missionData = new Map();
+let current = null;
+let factionFilter = '';
+const openGroups = new Map();
+const sectionTargets = [];
+
+function showCatalog(visible) {
+  catalogDrawer.hidden = !visible;
+  catalogToggle.setAttribute('aria-expanded', String(visible));
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function renderCatalog() {
+  const query = missionFilter.value.trim().toLowerCase();
+  missions.replaceChildren();
+  let panel;
+  let previous;
+  for (const mission of catalog) {
+    if (factionFilter && mission.group.split(' · ')[0] !== factionFilter) continue;
+    if (![mission.title, mission.enTitle, mission.group, mission.id].join(' ').toLowerCase().includes(query)) continue;
+    if (mission.group !== previous) {
+      previous = mission.group;
+      panel = element('details', 'mission-group');
+      panel.open = Boolean(query || factionFilter) || current?.group === mission.group || openGroups.get(mission.group) === true;
+      const heading = element('summary', 'group-heading', mission.group);
+      const groupPanel = panel;
+      heading.addEventListener('click', () => {
+        if (!query) openGroups.set(mission.group, !groupPanel.open);
+      });
+      panel.append(heading);
+      missions.append(panel);
+    }
+    const link = element('a', 'mission-link', mission.title);
+    link.href = '#' + mission.id;
+    link.addEventListener('click', event => {
+      if (compactLayout.matches && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        showCatalog(false);
+      }
+    });
+    if (current?.id === mission.id) link.setAttribute('aria-current', 'page');
+    link.append(element('small', '', mission.enTitle));
+    panel.append(link);
+  }
+  if (!panel) missions.append(element('p', 'empty', '没有找到匹配的关卡。'));
+}
+
+function renderLines() {
+  if (!current) return;
+  const query = lineFilter.value.trim().toLowerCase();
+  const showRaw = rawView.checked;
+  lineFilter.placeholder = showRaw ? '中文、英文、文本键或触发器名称' : '中文、英文或文本键';
+  const sections = showRaw
+    ? [{ name: '地图提取顺序', lines: current.lines.map(line => ({ ...line, refs: [line] })) }]
+    : readingSections(current.lines, current.id);
+  const results = sections.map(section => ({
+    ...section,
+    lines: section.lines.filter(line => [
+      line.en, line.zh, ...line.refs.flatMap(ref => showRaw ? [ref.key, ref.trigger] : [ref.key]),
+    ].join(' ').toLowerCase().includes(query)),
+  })).filter(section => section.lines.length);
+  const visibleCount = results.filter(section => section.rank !== 300 || query)
+    .reduce((sum, section) => sum + section.lines.length, 0);
+  count.textContent = visibleCount + ' 条';
+  sectionLinks.replaceChildren();
+  sectionSelect.replaceChildren(element('option', '', '选择阶段'));
+  sectionTargets.length = 0;
+  sectionIndex.hidden = results.length < 2;
+  linesElement.replaceChildren();
+  for (const section of results) {
+    const fold = section.rank === 300;
+    const block = element(fold ? 'details' : 'section', 'line-section');
+    const heading = section.name + ' · ' + section.lines.length + ' 条';
+    const sectionHeading = element(fold ? 'summary' : 'h3', 'section-heading', heading);
+    sectionHeading.tabIndex = -1;
+    block.append(sectionHeading);
+    if (fold && query) block.open = true;
+    block.append(...section.lines.map(line => renderLine(line, showRaw)));
+    linesElement.append(block);
+    if (!sectionIndex.hidden) {
+      const jump = element('button', 'section-jump', section.name);
+      jump.type = 'button';
+      const jumpToSection = () => {
+        if (fold) block.open = true;
+        block.style.scrollMarginTop = sectionIndex.offsetHeight + 10 + 'px';
+        sectionHeading.focus({ preventScroll: true });
+        block.scrollIntoView({ block: 'start' });
+      };
+      jump.addEventListener('click', jumpToSection);
+      sectionTargets.push(jumpToSection);
+      sectionSelect.append(element('option', '', section.name));
+      const item = element('li');
+      item.append(jump);
+      sectionLinks.append(item);
+    }
+  }
+  if (!results.length) linesElement.append(element('p', 'empty', '没有找到匹配的文本。'));
+}
+
+function renderLine(line, showRaw) {
+  const entry = element('article', 'line');
+  const text = element('div', 'line-text');
+  const english = element('p', 'english', line.en ?? '英文原文待核对');
+  english.lang = 'en';
+  const chinese = element('p', 'chinese', line.zh ?? '中文译文待核对');
+  chinese.hidden = hideChinese.checked;
+  text.append(english, chinese);
+  const detail = element('details', 'details');
+  const summary = element('summary', '', '[来源]');
+  summary.setAttribute('aria-label', showRaw ? '来源与触发信息' : '文本来源');
+  detail.append(summary);
+  const references = new Set(line.refs.map(ref => {
+    const source = showRaw ? ref.source : ref.source.startsWith('Message.') ? '地图消息' : ref.source;
+    return [ref.key, source, showRaw ? ref.trigger : ''].filter(Boolean).join(' · ');
+  }));
+  for (const reference of references) {
+    detail.append(element('p', '', reference));
+  }
+  entry.append(text, detail);
+  return entry;
+}
+
+function openMission() {
+  if (!catalog.length) return;
+  const id = location.hash.slice(1).toUpperCase();
+  const position = Math.max(0, catalog.findIndex(mission => mission.id === id));
+  current = missionData.get(catalog[position].id);
+  title.textContent = current.title;
+  subtitle.textContent = current.enTitle;
+  group.textContent = current.group;
+  main.dataset.faction = current.group.split(' · ')[0];
+  missionCode.textContent = current.id;
+  missionPosition.textContent = String(position + 1).padStart(2, '0') + ' / ' + catalog.length;
+  lineFilter.value = '';
+  renderCatalog();
+  renderLines();
+  document.title = current.title + ' · 战役文本对照';
+}
+
+function updateSelection() {
+  importButton.disabled = !mixInput.files.length || !iniInput.files.length;
+  importStatus.textContent = '';
+}
+
+mixInput.addEventListener('change', updateSelection);
+iniInput.addEventListener('change', updateSelection);
+englishInput.addEventListener('change', () => {
+  clearEnglish.hidden = !englishInput.files.length;
+  importStatus.textContent = '';
+});
+clearEnglish.addEventListener('click', () => {
+  englishInput.value = '';
+  clearEnglish.hidden = true;
+  importStatus.textContent = '';
+  englishInput.focus();
+});
+importButton.addEventListener('click', async () => {
+  importButton.disabled = mixInput.disabled = iniInput.disabled = englishInput.disabled = clearEnglish.disabled = true;
+  importStatus.textContent = '正在读取战役目录和字符串表……';
+  try {
+    const files = selectInstallationFiles([...mixInput.files, ...iniInput.files], installationPaths);
+    const englishFiles = englishInput.files.length
+      ? selectInstallationFiles(englishInput.files, englishPaths) : undefined;
+    const imported = await importCampaigns(files, {
+      englishFiles,
+      onProgress(done, total) {
+        if (done % 10 === 0) importStatus.textContent = '已读取 ' + done + ' / ' + total + ' 个关卡……';
+      },
+    });
+    catalog = imported.catalog;
+    missionData = imported.missions;
+    missionFilter.value = '';
+    factionFilter = '';
+    for (const button of factionButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.factionFilter === ''));
+    }
+    openMission();
+    main.hidden = false;
+    importStatus.textContent = '已读取 ' + catalog.length + ' 个关卡。';
+    importPanel.open = false;
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  } catch (error) {
+    importStatus.textContent = error.message || '无法读取所选文件。';
+  } finally {
+    importButton.disabled = mixInput.disabled = iniInput.disabled = englishInput.disabled = clearEnglish.disabled = false;
+  }
+});
+
+missionFilter.addEventListener('input', renderCatalog);
+showCatalog(!compactLayout.matches);
+compactLayout.addEventListener('change', () => showCatalog(!compactLayout.matches));
+catalogToggle.addEventListener('click', () => showCatalog(catalogDrawer.hidden));
+
+const masthead = document.querySelector('.masthead');
+const projectNotice = document.querySelector('.project-notice');
+const consolePanel = document.querySelector('.campaign-console');
+const chromeObserver = new ResizeObserver(() => {
+  consolePanel.style.setProperty('--masthead-height', masthead.offsetHeight + projectNotice.offsetHeight + 'px');
+});
+chromeObserver.observe(masthead);
+chromeObserver.observe(projectNotice);
+for (const button of factionButtons) {
+  button.addEventListener('click', () => {
+    factionFilter = button.dataset.factionFilter;
+    for (const option of factionButtons) {
+      option.setAttribute('aria-pressed', String(option === button));
+    }
+    renderCatalog();
+  });
+}
+lineFilter.addEventListener('input', renderLines);
+sectionSelect.addEventListener('change', () => {
+  sectionTargets[sectionSelect.selectedIndex - 1]?.();
+  sectionSelect.selectedIndex = 0;
+});
+hideChinese.addEventListener('change', renderLines);
+rawView.addEventListener('change', renderLines);
+window.addEventListener('hashchange', openMission);

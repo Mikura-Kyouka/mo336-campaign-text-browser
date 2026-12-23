@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>心灵终结 · 战役文本</title>
+  <script src="src/theme.js"></script>
+  <link rel="stylesheet" href="src/styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div>
+        <p class="brand"><span lang="en">Mental Omega</span> <small>v3.3.6</small></p>
+        <h1>战役文本对照</h1>
+      </div>
+      <div class="theme-switch" role="group" aria-label="页面主题">
+        <button class="console-key" type="button" data-set-theme="light" aria-pressed="false">浅色</button>
+        <button class="console-key" type="button" data-set-theme="dark" aria-pressed="false">深色</button>
+      </div>
+    </div>
+  </header>
+  <p class="project-notice">非官方玩家工具，与 EA、其许可方及 Mental Omega 制作组无隶属关系。 <span lang="en">EA has not endorsed and does not support this product.</span></p>
+  <details class="import-panel" id="import-panel" open>
+    <summary>导入本地游戏文件</summary>
+    <p>从已安装简体中文补丁的心灵终结 3.3.6 读取台词。文件和台词都在浏览器里处理，不会上传。刷新后需重新选择文件。</p>
+    <label for="local-mixes">多选 <code>expandmo97.mix</code>、<code>expandmo98.mix</code>、<code>expandmo99.mix</code> 和 <code>langmd.mix</code></label>
+    <input id="local-mixes" type="file" accept=".mix" multiple>
+    <label for="local-ini">选择 <code>INI</code> 目录中的 <code>BattleClient.ini</code></label>
+    <input id="local-ini" type="file" accept=".ini">
+    <details class="import-optional">
+      <summary>单独指定英文来源（可选）</summary>
+      <label for="english-mixes">多选英文安装中的 <code>expandmo97.mix</code> 和 <code>langmd.mix</code></label>
+      <input id="english-mixes" type="file" accept=".mix" multiple>
+      <button class="console-key" id="clear-english" type="button" hidden>清除英文来源</button>
+    </details>
+    <div class="import-actions">
+      <button class="console-key" id="import-button" type="button" disabled>读取战役</button>
+      <p id="import-status" role="status"></p>
+    </div>
+  </details>
+  <main hidden>
+    <aside class="campaign-console" aria-labelledby="campaign-heading">
+      <div class="console-inner">
+        <div class="console-header"><h2 id="campaign-heading">战役目录</h2></div>
+        <div class="radar-frame">
+          <div class="radar-screen">
+            <span class="radar-grid" aria-hidden="true"></span>
+            <span class="radar-target" aria-hidden="true"></span>
+            <div class="radar-data">
+              <span class="radar-label">当前关卡</span>
+              <span id="mission-code" class="radar-code"></span>
+              <span id="mission-position" class="radar-position"></span>
+            </div>
+          </div>
+        </div>
+        <button class="console-key catalog-toggle" id="catalog-toggle" type="button" aria-controls="catalog-drawer" aria-expanded="true">浏览其他关卡</button>
+        <div class="catalog-drawer" id="catalog-drawer">
+          <div class="faction-switch" role="group" aria-label="按阵营筛选">
+            <button class="console-key" type="button" data-faction-filter="" aria-pressed="true">全部</button>
+            <button class="console-key" type="button" data-faction-filter="盟军" aria-pressed="false">盟军</button>
+            <button class="console-key" type="button" data-faction-filter="苏联" aria-pressed="false">苏联</button>
+            <button class="console-key" type="button" data-faction-filter="厄普西隆" aria-pressed="false">厄普西隆</button>
+            <button class="console-key" type="button" data-faction-filter="焚风" aria-pressed="false">焚风</button>
+            <button class="console-key" type="button" data-faction-filter="特殊行动" aria-pressed="false">特殊行动</button>
+          </div>
+          <div class="campaign-browser">
+            <label for="mission-filter">查找关卡</label>
+            <input id="mission-filter" type="search" placeholder="关卡、阵营或地图代号">
+            <nav id="missions" aria-label="战役目录" tabindex="0"></nav>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <section class="reading" aria-labelledby="title">
+      <header class="mission-heading">
+        <p id="group">战役目录</p>
+        <h2 id="title">选择一场任务</h2>
+        <p id="subtitle" lang="en"></p>
+      </header>
+      <div class="search">
+        <label for="line-filter">本关搜索</label>
+        <input id="line-filter" type="search" placeholder="中文、英文或文本键">
+        <span id="count" aria-live="polite"></span>
+      </div>
+      <div class="view-options">
+        <label><input id="hide-zh" type="checkbox"> 隐藏中文</label>
+        <label><input id="raw-view" type="checkbox"> 查看原始记录（含触发器名称）</label>
+      </div>
+      <nav id="section-index" class="section-index" aria-label="本关快速跳转" hidden>
+        <span class="index-label">本关目录</span>
+        <ul id="section-links"></ul>
+        <select id="section-select" aria-label="跳到本关阶段"></select>
+      </nav>
+      <div id="lines" class="lines"></div>
+      <p class="reading-note">阅读顺序参考地图中的阶段和触发编号。实际出现顺序会随玩法变化。</p>
+    </section>
+  </main>
+  <footer>
+    <p>游戏内容的相关权利归各自权利人所有。本站发布包不包含游戏文件或提取的台词。</p>
+    <p><a href="LICENSE" download>工具代码的 MIT 许可证</a> · <a href="https://mentalomega.com/index.php?page=privacy">Mental Omega 使用条款</a> · <a href="https://www.ea.com/games/command-and-conquer/news/modding-faq">EA《命令与征服》模组指南</a></p>
+  </footer>
+</body>
+</html>
