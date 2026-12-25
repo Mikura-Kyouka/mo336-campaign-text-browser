@@ -1,4 +1,5 @@
 import { readingSections } from './reading.js';
+import { checkSelection, highlight, trackSections } from './reader-ui.js';
 import { englishPaths, importCampaigns, installationPaths, selectInstallationFiles } from './import-campaigns.js';
 
 const main = document.querySelector('main');
@@ -34,6 +35,15 @@ let current = null;
 let factionFilter = '';
 const openGroups = new Map();
 const sectionTargets = [];
+const refreshStage = trackSections(sectionIndex, sectionSelect, linesElement);
+const prev = document.querySelector('#prev');
+const next = document.querySelector('#next');
+
+function setNeighbor(button, link) {
+  button.disabled = !link;
+  button.title = link?.firstChild.textContent ?? '';
+  button.onclick = link ? () => link.click() : null;
+}
 
 function showCatalog(visible) {
   catalogDrawer.hidden = !visible;
@@ -79,6 +89,18 @@ function renderCatalog() {
     panel.append(link);
   }
   if (!panel) missions.append(element('p', 'empty', '没有找到匹配的关卡。'));
+  const links = [...missions.querySelectorAll('.mission-link')];
+  const pos = links.findIndex(link => link.hasAttribute('aria-current'));
+  setNeighbor(prev, links[pos - 1]);
+  setNeighbor(next, pos >= 0 ? links[pos + 1] : null);
+  if (pos >= 0 && !query) requestAnimationFrame(() => {
+    const link = links[pos];
+    if (!link.offsetHeight || getComputedStyle(missions).overflowY === 'visible') return;
+    const delta = link.getBoundingClientRect().top - missions.getBoundingClientRect().top;
+    if (delta < 0 || delta + link.offsetHeight > missions.clientHeight) {
+      missions.scrollTop += delta - (missions.clientHeight - link.offsetHeight) / 2;
+    }
+  });
 }
 
 function renderLines() {
@@ -111,7 +133,7 @@ function renderLines() {
     sectionHeading.tabIndex = -1;
     block.append(sectionHeading);
     if (fold && query) block.open = true;
-    block.append(...section.lines.map(line => renderLine(line, showRaw)));
+    block.append(...section.lines.map(line => renderLine(line, showRaw, query)));
     linesElement.append(block);
     if (!sectionIndex.hidden) {
       const jump = element('button', 'section-jump', section.name);
@@ -131,15 +153,18 @@ function renderLines() {
     }
   }
   if (!results.length) linesElement.append(element('p', 'empty', '没有找到匹配的文本。'));
+  refreshStage();
 }
 
-function renderLine(line, showRaw) {
+function renderLine(line, showRaw, query) {
   const entry = element('article', 'line');
   const text = element('div', 'line-text');
   const english = element('p', 'english', line.en ?? '英文原文待核对');
   english.lang = 'en';
   const chinese = element('p', 'chinese', line.zh ?? '中文译文待核对');
   chinese.hidden = hideChinese.checked;
+  highlight(english, query);
+  highlight(chinese, query);
   text.append(english, chinese);
   const detail = element('details', 'details');
   const summary = element('summary', '', '[来源]');
@@ -150,7 +175,9 @@ function renderLine(line, showRaw) {
     return [ref.key, source, showRaw ? ref.trigger : ''].filter(Boolean).join(' · ');
   }));
   for (const reference of references) {
-    detail.append(element('p', '', reference));
+    const source = element('p', '', reference);
+    highlight(source, query);
+    detail.append(source);
   }
   entry.append(text, detail);
   return entry;
@@ -174,20 +201,22 @@ function openMission() {
 }
 
 function updateSelection() {
-  importButton.disabled = !mixInput.files.length || !iniInput.files.length;
-  importStatus.textContent = '';
+  const mixes = checkSelection(mixInput, document.querySelector('#mix-list'), installationPaths.filter(p => p.endsWith('.mix')).sort());
+  const ini = checkSelection(iniInput, document.querySelector('#ini-list'), installationPaths.filter(p => p.endsWith('.ini')));
+  const english = checkSelection(englishInput, document.querySelector('#english-list'), englishPaths);
+  clearEnglish.hidden = !englishInput.files.length;
+  importButton.disabled = !mixes || !ini || (!clearEnglish.hidden && !english);
+  importStatus.textContent = (mixInput.files.length && !mixes) || (iniInput.files.length && !ini) || (!clearEnglish.hidden && !english)
+    ? '清单中有缺失或空文件，请重新选择该组的全部文件。' : '';
 }
 
+updateSelection();
 mixInput.addEventListener('change', updateSelection);
 iniInput.addEventListener('change', updateSelection);
-englishInput.addEventListener('change', () => {
-  clearEnglish.hidden = !englishInput.files.length;
-  importStatus.textContent = '';
-});
+englishInput.addEventListener('change', updateSelection);
 clearEnglish.addEventListener('click', () => {
   englishInput.value = '';
-  clearEnglish.hidden = true;
-  importStatus.textContent = '';
+  updateSelection();
   englishInput.focus();
 });
 importButton.addEventListener('click', async () => {
@@ -248,8 +277,10 @@ for (const button of factionButtons) {
 lineFilter.addEventListener('input', renderLines);
 sectionSelect.addEventListener('change', () => {
   sectionTargets[sectionSelect.selectedIndex - 1]?.();
-  sectionSelect.selectedIndex = 0;
 });
 hideChinese.addEventListener('change', renderLines);
 rawView.addEventListener('change', renderLines);
-window.addEventListener('hashchange', openMission);
+window.addEventListener('hashchange', () => {
+  openMission();
+  if (current) title.closest('header').scrollIntoView({ block: 'start' });
+});

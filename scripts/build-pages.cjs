@@ -7,6 +7,7 @@ const files = [
   'LICENSE',
   'index.html',
   'src/app.js',
+  'src/reader-ui.js',
   'src/game-files.js',
   'src/import-campaigns.js',
   'src/mission-stages.js',

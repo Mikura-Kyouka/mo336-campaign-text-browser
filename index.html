@@ -26,13 +26,16 @@
   <details class="import-panel" id="import-panel" open>
     <summary>导入本地游戏文件</summary>
     <p>从已安装简体中文补丁的心灵终结 3.3.6 读取台词。文件和台词都在浏览器里处理，不会上传。刷新后需重新选择文件。</p>
-    <label for="local-mixes">多选 <code>expandmo97.mix</code>、<code>expandmo98.mix</code>、<code>expandmo99.mix</code> 和 <code>langmd.mix</code></label>
+    <label for="local-mixes">在游戏安装目录中一次选中以下四个 MIX 文件</label>
+    <ul class="file-list" id="mix-list"></ul>
     <input id="local-mixes" type="file" accept=".mix" multiple>
-    <label for="local-ini">选择 <code>INI</code> 目录中的 <code>BattleClient.ini</code></label>
+    <label for="local-ini">在 <code>INI</code> 目录中选择战役配置文件</label>
+    <ul class="file-list" id="ini-list"></ul>
     <input id="local-ini" type="file" accept=".ini">
     <details class="import-optional">
       <summary>单独指定英文来源（可选）</summary>
-      <label for="english-mixes">多选英文安装中的 <code>expandmo97.mix</code> 和 <code>langmd.mix</code></label>
+      <label for="english-mixes">在英文安装目录中一次选中以下两个文件</label>
+      <ul class="file-list" id="english-list"></ul>
       <input id="english-mixes" type="file" accept=".mix" multiple>
       <button class="console-key" id="clear-english" type="button" hidden>清除英文来源</button>
     </details>
@@ -76,7 +79,11 @@
     </aside>
     <section class="reading" aria-labelledby="title">
       <header class="mission-heading">
-        <p id="group">战役目录</p>
+        <div class="mission-nav">
+          <p id="group">战役目录</p>
+          <button type="button" id="prev" class="console-key">◀ 上一关</button>
+          <button type="button" id="next" class="console-key">下一关 ▶</button>
+        </div>
         <h2 id="title">选择一场任务</h2>
         <p id="subtitle" lang="en"></p>
       </header>
