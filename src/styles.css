@@ -5,7 +5,8 @@
 :root[data-faction="焚风"] { --hue: 161; }
 
 :root {
-  --scanlines: repeating-linear-gradient(0deg, #0003 0 1px, transparent 1px 3px);
+  --scanlines: repeating-linear-gradient(to bottom,
+    rgb(0 5 8 / 65%) 0 1px, rgb(107 255 206 / 13%) 1px 2px, transparent 2px 4px);
   --dither: repeating-conic-gradient(#0001 0 25%, transparent 0 50%) 0 0 / 4px 4px;
   color-scheme: dark;
   --background: #14171c;
@@ -284,7 +285,7 @@ main {
   align-items: baseline;
   gap: 3px 6px;
   padding: 5px 8px;
-  background: #07181ad9;
+  background: var(--scanlines), #07181a;
   border-top: 1px solid #42776c;
 }
 
@@ -560,7 +561,6 @@ footer a { color: var(--accent); }
   .campaign-console { padding: 14px 14px 0; }
   .console-inner { position: relative; inset: auto; max-height: none; }
   .radar-screen { padding-top: 0; background: #071b19; }
-  .radar-data { background: linear-gradient(90deg, #07181ae6 24%, #07181a30); }
   .catalog-toggle { display: block; margin-top: 4px; line-height: 23px; text-align: left; }
   .catalog-toggle::before { content: "▸ "; }
   .catalog-toggle[aria-expanded="true"]::before { content: "▾ "; }
