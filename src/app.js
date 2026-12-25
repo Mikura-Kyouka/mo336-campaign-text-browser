@@ -1,5 +1,5 @@
 import { readingSections } from './reading.js';
-import { checkSelection, highlight, trackSections } from './reader-ui.js';
+import { checkSelection, highlight, trackSections, readProgress, saveProgress } from './reader-ui.js';
 import { englishPaths, importCampaigns, installationPaths, selectInstallationFiles } from './import-campaigns.js';
 
 const main = document.querySelector('main');
@@ -183,9 +183,9 @@ function renderLine(line, showRaw, query) {
   return entry;
 }
 
-function openMission() {
+function openMission(fallbackId) {
   if (!catalog.length) return;
-  const id = location.hash.slice(1).toUpperCase();
+  const id = location.hash.slice(1).toUpperCase() || fallbackId;
   const position = Math.max(0, catalog.findIndex(mission => mission.id === id));
   current = missionData.get(catalog[position].id);
   title.textContent = current.title;
@@ -239,12 +239,25 @@ importButton.addEventListener('click', async () => {
     for (const button of factionButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.factionFilter === ''));
     }
-    openMission();
+    const saved = readProgress();
+    rawView.checked = saved.raw === true;
+    hideChinese.checked = saved.hideZh === true;
+    openMission(saved.id);
     main.hidden = false;
     importStatus.textContent = '已读取 ' + catalog.length + ' 个关卡。';
     importPanel.open = false;
     title.tabIndex = -1;
     title.focus({ preventScroll: true });
+    if (saved.id === current.id && Number.isInteger(saved.row)) {
+      const row = linesElement.querySelectorAll('.line')[saved.row];
+      if (row) {
+        const fold = row.closest('details');
+        if (fold) fold.open = true;
+        row.style.scrollMarginTop = sectionIndex.offsetHeight + 8 + 'px';
+        row.scrollIntoView({ block: 'start' });
+      }
+    }
+    scheduleSave();
   } catch (error) {
     importStatus.textContent = error.message || '无法读取所选文件。';
   } finally {
@@ -278,9 +291,26 @@ lineFilter.addEventListener('input', renderLines);
 sectionSelect.addEventListener('change', () => {
   sectionTargets[sectionSelect.selectedIndex - 1]?.();
 });
-hideChinese.addEventListener('change', renderLines);
-rawView.addEventListener('change', renderLines);
+let saveTimer;
+function rememberPosition() {
+  if (!current || lineFilter.value.trim() || main.hidden) return;
+  saveProgress(current.id, linesElement.querySelectorAll('.line'), sectionIndex.offsetHeight,
+    rawView.checked, hideChinese.checked);
+}
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(rememberPosition, 200);
+}
+window.addEventListener('scroll', scheduleSave, { passive: true });
+window.addEventListener('pagehide', rememberPosition);
+for (const option of [hideChinese, rawView]) {
+  option.addEventListener('change', () => {
+    renderLines();
+    scheduleSave();
+  });
+}
 window.addEventListener('hashchange', () => {
   openMission();
   if (current) title.closest('header').scrollIntoView({ block: 'start' });
+  scheduleSave();
 });

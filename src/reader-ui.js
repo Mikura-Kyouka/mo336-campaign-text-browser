@@ -1,5 +1,35 @@
 import { selectInstallationFiles } from './import-campaigns.js';
 
+const progressKey = 'mental-omega-reader-v1';
+
+export function readProgress() {
+  try {
+    return JSON.parse(localStorage.getItem(progressKey)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveProgress(id, lines, edge, raw, hideZh) {
+  // Store an ordinal so changing screen width doesn't invalidate the bookmark.
+  let row = -1;
+  for (const [i, line] of lines.entries()) {
+    if (!line.getClientRects().length) continue;
+    const rect = line.getBoundingClientRect();
+    if (rect.top > edge + 12) break;
+    if (rect.bottom > edge) {
+      row = i;
+      break;
+    }
+    row = i;
+  }
+  try {
+    localStorage.setItem(progressKey, JSON.stringify({ id, row, raw, hideZh }));
+  } catch {
+    // Reading still works with storage disabled.
+  }
+}
+
 export function checkSelection(input, list, paths) {
   const files = selectInstallationFiles(input.files, paths);
   list.replaceChildren();
