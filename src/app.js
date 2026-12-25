@@ -3,6 +3,13 @@ import { checkSelection, highlight, trackSections, readProgress, saveProgress, m
 import { englishPaths, importCampaigns, installationPaths, selectInstallationFiles } from './import-campaigns.js';
 
 const main = document.querySelector('main');
+// Rasterize the vector map once at the resolution of the console display.
+const radar = document.querySelector('.radar-screen canvas');
+const mapImage = new Image();
+mapImage.onload = () => {
+  radar.getContext('2d')?.drawImage(mapImage, 0, 0, radar.width, radar.height);
+};
+mapImage.src = new URL('./radar.svg', import.meta.url);
 const importPanel = document.querySelector('#import-panel');
 const mixInput = document.querySelector('#local-mixes');
 const iniInput = document.querySelector('#local-ini');

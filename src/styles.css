@@ -5,6 +5,8 @@
 :root[data-faction="焚风"] { --hue: 161; }
 
 :root {
+  --scanlines: repeating-linear-gradient(0deg, #0003 0 1px, transparent 1px 3px);
+  --dither: repeating-conic-gradient(#0001 0 25%, transparent 0 50%) 0 0 / 4px 4px;
   color-scheme: dark;
   --background: #14171c;
   --panel: hsl(var(--hue) 22% 15%);
@@ -39,6 +41,7 @@
   --groove: hsl(var(--hue) 22% 46%);
 }
 
+:root[data-scanlines="off"] { --scanlines: none; }
 * { box-sizing: border-box; }
 body { margin: 0; }
 [hidden] { display: none !important; }
@@ -47,7 +50,7 @@ body { margin: 0; }
 .masthead {
   border-bottom: 3px solid var(--groove);
   box-shadow: inset 0 -1px var(--rim);
-  background: linear-gradient(180deg, var(--steel-light), var(--steel));
+  background: var(--dither), linear-gradient(180deg, var(--steel-light), var(--steel));
 }
 .masthead-inner {
   max-width: 1440px;
@@ -101,6 +104,7 @@ body { margin: 0; }
   cursor: pointer;
 }
 
+#scanlines { margin-left: 4px; }
 .console-key:hover { background: var(--panel); }
 .console-key[aria-pressed="true"] {
   box-shadow: inset 0 -3px var(--accent), inset 1px 1px var(--groove);
@@ -124,13 +128,13 @@ body { margin: 0; }
   padding: 8px 12px;
   border: 2px outset var(--rim);
   font-size: 14px;
-  background: repeating-linear-gradient(0deg, #0001 0 1px, transparent 1px 3px), var(--steel);
+  background: var(--dither), var(--steel);
 }
 #file-count {
   float: right;
   padding: 1px 6px;
   color: #b9eed8;
-  background: #10231f;
+  background: var(--scanlines), #10231f;
   border: 1px inset var(--rim);
   font: 12px/1.35 Consolas, "Microsoft YaHei", sans-serif;
 }
@@ -172,7 +176,7 @@ body { margin: 0; }
   padding: 7px 12px;
   margin: 6px 0;
   border: 3px inset var(--rim);
-  background: repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 3px), #101c1c;
+  background: var(--scanlines), #101c1c;
   box-shadow: inset 0 0 10px #040808;
   color: #d5e3dc;
   font: 13px/1.7 Consolas, monospace;
@@ -218,7 +222,7 @@ main {
   border: 2px solid var(--groove);
   box-shadow: inset 2px 2px var(--rim), inset -2px -2px var(--groove);
   background:
-    repeating-linear-gradient(0deg, transparent 0 2px, #0001 2px 3px),
+    var(--dither),
     linear-gradient(90deg, var(--steel-light) 5px, var(--groove) 6px, var(--steel) 7px calc(100% - 7px), var(--rim) calc(100% - 6px), var(--steel-light) calc(100% - 5px));
 }
 
@@ -253,19 +257,28 @@ main {
 .radar-screen {
   position: relative;
   padding-top: 40%;
-  background: url("radar.svg") center top / 100% auto no-repeat #071b19;
+  overflow: hidden;
+  background: #071b19;
   color: #c1efda;
   box-shadow: inset 0 0 15px #000;
+}
+.radar-screen canvas {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  image-rendering: pixelated;
 }
 .radar-screen::after {
   position: absolute;
   content: "";
   inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(0deg, #00121426 0 1px, transparent 1px 4px);
+  background: var(--scanlines);
 }
 
 .radar-data {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: baseline;
@@ -296,10 +309,13 @@ main {
 }
 
 .faction-switch .console-key {
+  background: var(--dither), linear-gradient(var(--steel-light) 0 48%, var(--steel) 48%);
   padding-inline: 2px;
   font-size: 12px;
   border-top: 2px solid var(--rim);
 }
+.faction-switch .console-key:hover { background: var(--steel-light); }
+.faction-switch .console-key[aria-pressed="true"] { background: var(--accent-panel); }
 .faction-switch .console-key::before {
   content: "";
   display: inline-block;
@@ -537,6 +553,8 @@ footer a { color: var(--accent); }
 
 @media (max-width: 760px) {
   .masthead-inner { padding: 12px 14px; flex-wrap: wrap; gap: 10px; }
+  .theme-switch .console-key { padding-inline: 6px; }
+  .radar-screen canvas { display: none; }
   .masthead h1 { font-size: 19px; }
   main { display: block; }
   .campaign-console { padding: 14px 14px 0; }
@@ -563,7 +581,8 @@ footer a { color: var(--accent); }
 }
 
 @media (min-width: 761px) and (max-height: 700px) {
-  .radar-screen { padding-top: 18%; background-position: center 65%; }
+  .radar-screen { padding-top: 18%; }
+  .radar-screen canvas { top: -28px; }
 }
 
 @media (min-width: 761px) and (max-height: 560px) {
