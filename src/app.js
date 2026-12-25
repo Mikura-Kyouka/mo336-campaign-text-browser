@@ -1,5 +1,5 @@
 import { readingSections } from './reading.js';
-import { checkSelection, highlight, trackSections, readProgress, saveProgress } from './reader-ui.js';
+import { checkSelection, highlight, trackSections, readProgress, saveProgress, matchIndex } from './reader-ui.js';
 import { englishPaths, importCampaigns, installationPaths, selectInstallationFiles } from './import-campaigns.js';
 
 const main = document.querySelector('main');
@@ -23,6 +23,9 @@ const title = document.querySelector('#title');
 const subtitle = document.querySelector('#subtitle');
 const group = document.querySelector('#group');
 const count = document.querySelector('#count');
+const matchControls = document.querySelector('#match-controls');
+let matches = [];
+let matchPosition = -1;
 const missionCode = document.querySelector('#mission-code');
 const missionPosition = document.querySelector('#mission-position');
 const factionButtons = document.querySelectorAll('[data-faction-filter]');
@@ -140,7 +143,8 @@ function renderLines() {
       jump.type = 'button';
       const jumpToSection = () => {
         if (fold) block.open = true;
-        block.style.scrollMarginTop = sectionIndex.offsetHeight + 10 + 'px';
+        const bar = query ? lineFilter.closest('.search') : sectionIndex;
+        block.style.scrollMarginTop = bar.offsetHeight + 10 + 'px';
         sectionHeading.focus({ preventScroll: true });
         block.scrollIntoView({ block: 'start' });
       };
@@ -153,7 +157,24 @@ function renderLines() {
     }
   }
   if (!results.length) linesElement.append(element('p', 'empty', '没有找到匹配的文本。'));
+  matches = query ? linesElement.querySelectorAll('.line') : [];
+  matchPosition = -1;
+  matchControls.hidden = !matches.length;
+  main.classList.toggle('searching', Boolean(query));
   refreshStage();
+}
+
+function jumpMatch(step) {
+  if (!matches.length) return;
+  matches[matchPosition]?.classList.remove('current-match');
+  matchPosition = matchIndex(matchPosition, step, matches.length);
+  const entry = matches[matchPosition];
+  entry.classList.add('current-match');
+  const folded = entry.closest('details');
+  if (folded) folded.open = true;
+  if (entry.querySelector('.details mark')) entry.querySelector('.details').open = true;
+  count.textContent = (matchPosition + 1) + ' / ' + matches.length;
+  entry.scrollIntoView({ block: 'center' });
 }
 
 function renderLine(line, showRaw, query) {
@@ -287,7 +308,19 @@ for (const button of factionButtons) {
     renderCatalog();
   });
 }
-lineFilter.addEventListener('input', renderLines);
+lineFilter.addEventListener('input', () => {
+  const bar = lineFilter.closest('.search');
+  const pinned = bar.getBoundingClientRect().top <= 0;
+  renderLines();
+  if (pinned) bar.scrollIntoView({ block: 'start' });
+});
+document.querySelector('#match-prev').addEventListener('click', () => jumpMatch(-1));
+document.querySelector('#match-next').addEventListener('click', () => jumpMatch(1));
+lineFilter.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.isComposing) return;
+  event.preventDefault();
+  jumpMatch(event.shiftKey ? -1 : 1);
+});
 sectionSelect.addEventListener('change', () => {
   sectionTargets[sectionSelect.selectedIndex - 1]?.();
 });

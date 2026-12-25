@@ -2,6 +2,12 @@ import { selectInstallationFiles } from './import-campaigns.js';
 
 const progressKey = 'mental-omega-reader-v1';
 
+export function matchIndex(current, step, total) {
+  if (!total) return -1;
+  if (current < 0) return step > 0 ? 0 : total - 1;
+  return (current + step + total) % total;
+}
+
 export function readProgress() {
   try {
     return JSON.parse(localStorage.getItem(progressKey)) ?? {};

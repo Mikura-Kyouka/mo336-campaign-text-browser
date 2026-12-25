@@ -91,6 +91,10 @@
         <label for="line-filter">本关搜索</label>
         <input id="line-filter" type="search" placeholder="中文、英文或文本键">
         <span id="count" aria-live="polite"></span>
+        <div id="match-controls" hidden>
+          <button class="console-key" id="match-prev" type="button" aria-label="上一条匹配" title="上一条 (Shift + Enter)">▲</button>
+          <button class="console-key" id="match-next" type="button" aria-label="下一条匹配" title="下一条 (Enter)">▼</button>
+        </div>
       </div>
       <div class="view-options">
         <label><input id="hide-zh" type="checkbox"> 隐藏中文</label>

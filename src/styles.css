@@ -385,6 +385,23 @@ input[type="checkbox"] { accent-color: var(--accent); }
   font-size: 14px;
 }
 .search span { color: var(--muted); font-size: 12px; }
+.search input { min-width: 0; }
+.searching .search {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--background);
+  padding-block: 6px;
+  grid-template-columns: auto minmax(0, 1fr) max-content max-content;
+}
+.searching .section-index { position: static; }
+#match-controls { display: flex; gap: 2px; }
+#match-controls button { min-height: 30px; padding: 3px 7px; }
+.current-match { box-shadow: -3px 0 var(--accent); }
+@media (max-width: 520px) {
+  .searching .search label { position: absolute; clip-path: inset(100%); }
+  .searching .search { grid-template-columns: minmax(0, 1fr) max-content max-content; }
+}
 .view-options {
   display: flex;
   flex-wrap: wrap;
