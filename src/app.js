@@ -291,14 +291,6 @@ showCatalog(!compactLayout.matches);
 compactLayout.addEventListener('change', () => showCatalog(!compactLayout.matches));
 catalogToggle.addEventListener('click', () => showCatalog(catalogDrawer.hidden));
 
-const masthead = document.querySelector('.masthead');
-const projectNotice = document.querySelector('.project-notice');
-const consolePanel = document.querySelector('.campaign-console');
-const chromeObserver = new ResizeObserver(() => {
-  consolePanel.style.setProperty('--masthead-height', masthead.offsetHeight + projectNotice.offsetHeight + 'px');
-});
-chromeObserver.observe(masthead);
-chromeObserver.observe(projectNotice);
 for (const button of factionButtons) {
   button.addEventListener('click', () => {
     factionFilter = button.dataset.factionFilter;

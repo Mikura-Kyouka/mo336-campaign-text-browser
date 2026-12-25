@@ -13,6 +13,7 @@ const files = [
   'src/mission-stages.js',
   'src/reading.js',
   'src/styles.css',
+  'src/radar.svg',
   'src/theme.js',
 ];
 const directories = new Set(['', 'src']);
