@@ -406,12 +406,12 @@ input[type="search"] {
 .line mark { background: #ffda76; color: #271b05; }
 .section-jump[aria-current] { color: var(--text); text-decoration: none; box-shadow: inset 0 -2px var(--accent); }
 .mission-heading h2 {
-  margin: 5px 0 4px;
-  font-size: clamp(20px, 2.8vw, 29px);
+  margin: 4px 0 2px;
+  font-size: clamp(19px, 2.2vw, 24px);
   line-height: 1.35;
 }
 #group { margin: 0; color: var(--accent); font-size: 13px; }
-#subtitle { color: var(--muted); margin: 0; font-size: 15px; }
+#subtitle { color: var(--muted); margin: 0; font: bold 14px/1.5 Verdana, Tahoma, sans-serif; }
 input[type="checkbox"] { accent-color: var(--accent); }
 .search {
   margin-top: 14px;
@@ -502,12 +502,23 @@ input[type="checkbox"] { accent-color: var(--accent); }
 
 .line-section { scroll-margin-top: 58px; }
 .section-heading {
-  margin: 24px 0 5px;
-  padding: 0 0 5px;
-  border-bottom: 1px solid var(--line);
+  margin: 19px 0 2px;
+  padding: 0 0 4px;
+  border-bottom: 3px double var(--line);
   color: var(--text);
   font-size: 16px;
   font-weight: bold;
+}
+.section-number {
+  margin-right: .6em;
+  color: var(--accent);
+  font: bold 15px/1.5 "Courier New", monospace;
+}
+.section-heading small {
+  float: right;
+  margin-left: 8px;
+  color: var(--muted);
+  font: normal 12px/2 Tahoma, "Microsoft YaHei", sans-serif;
 }
 summary.section-heading, .details summary { cursor: pointer; }
 .line {
@@ -517,15 +528,17 @@ summary.section-heading, .details summary { cursor: pointer; }
   gap: 4px 12px;
   padding: 6px 0;
 }
-.line p { margin: 0; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-line; }
-.english { font-size: 16px; }
+.line + .line { border-top: 1px dotted var(--line); }
+.line p { margin: 0; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; }
+.english { font: 15px Verdana, Tahoma, Arial, sans-serif; }
 .line .chinese {
-  margin-top: 1px;
-  padding-inline-start: .85em;
+  margin-top: 2px;
+  padding-inline-start: 1em;
   font-size: 14px;
   color: var(--translation);
 }
-.details { font-size: 12px; color: var(--muted); }
+.details { font-size: 12px; line-height: 1.9; color: var(--muted); }
+.details p { font-family: Consolas, "Courier New", monospace; }
 .details summary {
   display: block;
   width: max-content;

@@ -121,8 +121,9 @@ function renderLines() {
   const sections = showRaw
     ? [{ name: '地图提取顺序', lines: current.lines.map(line => ({ ...line, refs: [line] })) }]
     : readingSections(current.lines, current.id);
-  const results = sections.map(section => ({
+  const results = sections.map((section, index) => ({
     ...section,
+    number: String(index + 1).padStart(2, '0'),
     lines: section.lines.filter(line => [
       line.en, line.zh, ...line.refs.flatMap(ref => showRaw ? [ref.key, ref.trigger] : [ref.key]),
     ].join(' ').toLowerCase().includes(query)),
@@ -138,8 +139,12 @@ function renderLines() {
   for (const section of results) {
     const fold = section.rank === 300;
     const block = element(fold ? 'details' : 'section', 'line-section');
-    const heading = section.name + ' · ' + section.lines.length + ' 条';
-    const sectionHeading = element(fold ? 'summary' : 'h3', 'section-heading', heading);
+    const sectionHeading = element(fold ? 'summary' : 'h3', 'section-heading');
+    sectionHeading.append(
+      element('span', 'section-number', '[' + section.number + ']'),
+      section.name,
+      element('small', '', section.lines.length + ' 条'),
+    );
     sectionHeading.tabIndex = -1;
     block.append(sectionHeading);
     if (fold && query) block.open = true;
