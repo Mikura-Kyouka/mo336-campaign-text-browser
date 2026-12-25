@@ -204,6 +204,11 @@ function renderLine(line, showRaw, query) {
   return entry;
 }
 
+function missionFaction({ group, id }) {
+  if (group !== '特殊行动') return group.split(' · ')[0];
+  return { A: '盟军', S: '苏联', E: '厄普西隆', F: '焚风' }[id[0]] ?? '厄普西隆';
+}
+
 function openMission(fallbackId) {
   if (!catalog.length) return;
   const id = location.hash.slice(1).toUpperCase() || fallbackId;
@@ -212,7 +217,7 @@ function openMission(fallbackId) {
   title.textContent = current.title;
   subtitle.textContent = current.enTitle;
   group.textContent = current.group;
-  main.dataset.faction = current.group.split(' · ')[0];
+  document.documentElement.dataset.faction = missionFaction(current);
   missionCode.textContent = current.id;
   missionPosition.textContent = String(position + 1).padStart(2, '0') + ' / ' + catalog.length;
   lineFilter.value = '';

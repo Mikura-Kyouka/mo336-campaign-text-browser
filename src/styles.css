@@ -1,17 +1,23 @@
+/* Epsilon is the default until a mission supplies its faction. */
+:root { --hue: 275; }
+:root[data-faction="盟军"] { --hue: 211; }
+:root[data-faction="苏联"] { --hue: 4; }
+:root[data-faction="焚风"] { --hue: 161; }
+
 :root {
   color-scheme: dark;
   --background: #14171c;
-  --panel: #1e232c;
-  --line: #3c4554;
+  --panel: hsl(var(--hue) 22% 15%);
+  --line: hsl(var(--hue) 18% 32%);
   --text: #e9e8e1;
   --muted: #bcc2cd;
   --translation: #d0d3dd;
-  --accent: #a9c5e4;
-  --accent-panel: #283b52;
-  --steel: #2b3444;
-  --steel-light: #444f62;
-  --rim: #67758c;
-  --groove: #080c15;
+  --accent: hsl(var(--hue) 72% 83%);
+  --accent-panel: hsl(var(--hue) 34% 25%);
+  --steel: hsl(var(--hue) 29% 23%);
+  --steel-light: hsl(var(--hue) 26% 33%);
+  --rim: hsl(var(--hue) 23% 51%);
+  --groove: hsl(var(--hue) 35% 7%);
   font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
   background: var(--background);
   color: var(--text);
@@ -20,17 +26,17 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --background: #f9f7f1;
-  --panel: #edf0f3;
-  --line: #b8c1cb;
+  --panel: hsl(var(--hue) 30% 94%);
+  --line: hsl(var(--hue) 20% 74%);
   --text: #1d2533;
   --muted: #4b5664;
   --translation: #333e49;
-  --accent: #264e77;
-  --accent-panel: #dbe8f5;
-  --steel: #c0c9d4;
-  --steel-light: #e7edf3;
-  --rim: #f9fcff;
-  --groove: #727f8d;
+  --accent: hsl(var(--hue) 48% 32%);
+  --accent-panel: hsl(var(--hue) 50% 90%);
+  --steel: hsl(var(--hue) 32% 78%);
+  --steel-light: hsl(var(--hue) 40% 91%);
+  --rim: hsl(var(--hue) 60% 98%);
+  --groove: hsl(var(--hue) 22% 46%);
 }
 
 * { box-sizing: border-box; }
@@ -372,15 +378,6 @@ input[type="search"] {
   margin-inline: auto;
   font-family: Tahoma, "Microsoft YaHei", sans-serif;
 }
-main[data-faction="苏联"] { --accent: #f1aba0; --accent-panel: #482e32; }
-main[data-faction="厄普西隆"] { --accent: #d9b9f0; --accent-panel: #3d3054; }
-main[data-faction="焚风"] { --accent: #a5dfc9; --accent-panel: #25443e; }
-main[data-faction="特殊行动"] { --accent: #e5ca96; --accent-panel: #423827; }
-[data-theme="light"] main[data-faction="苏联"] { --accent: #8d322e; --accent-panel: #f2dedb; }
-[data-theme="light"] main[data-faction="厄普西隆"] { --accent: #623d85; --accent-panel: #eae0f2; }
-[data-theme="light"] main[data-faction="焚风"] { --accent: #22644f; --accent-panel: #d9eee5; }
-[data-theme="light"] main[data-faction="特殊行动"] { --accent: #745319; --accent-panel: #f1e6ce; }
-
 .mission-heading {
   scroll-margin-top: 12px;
   padding-bottom: 12px;
