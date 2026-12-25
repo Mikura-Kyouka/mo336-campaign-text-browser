@@ -24,12 +24,12 @@
   </header>
   <p class="project-notice">非官方玩家工具，与 EA、其许可方及 Mental Omega 制作组无隶属关系。 <span lang="en">EA has not endorsed and does not support this product.</span></p>
   <details class="import-panel" id="import-panel" open>
-    <summary>导入本地游戏文件</summary>
+    <summary>导入本地游戏文件 <span id="file-count"></span></summary>
     <p>从已安装简体中文补丁的心灵终结 3.3.6 读取台词。文件和台词都在浏览器里处理，不会上传。刷新后需重新选择文件。</p>
-    <label for="local-mixes">在游戏安装目录中一次选中以下四个 MIX 文件</label>
+    <label for="local-mixes"><b>01</b> 在游戏目录中同时选中这四个 MIX 文件</label>
     <ul class="file-list" id="mix-list"></ul>
     <input id="local-mixes" type="file" accept=".mix" multiple>
-    <label for="local-ini">在 <code>INI</code> 目录中选择战役配置文件</label>
+    <label for="local-ini"><b>02</b> 在 <code>INI</code> 目录中选择战役配置文件</label>
     <ul class="file-list" id="ini-list"></ul>
     <input id="local-ini" type="file" accept=".ini">
     <details class="import-optional">

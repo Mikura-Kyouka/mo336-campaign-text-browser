@@ -225,6 +225,8 @@ function updateSelection() {
   const mixes = checkSelection(mixInput, document.querySelector('#mix-list'), installationPaths.filter(p => p.endsWith('.mix')).sort());
   const ini = checkSelection(iniInput, document.querySelector('#ini-list'), installationPaths.filter(p => p.endsWith('.ini')));
   const english = checkSelection(englishInput, document.querySelector('#english-list'), englishPaths);
+  const selected = importPanel.querySelectorAll('#mix-list [data-state="ready"], #ini-list [data-state="ready"]');
+  document.querySelector('#file-count').textContent = '必选文件 ' + selected.length + ' / ' + installationPaths.length;
   clearEnglish.hidden = !englishInput.files.length;
   importButton.disabled = !mixes || !ini || (!clearEnglish.hidden && !english);
   importStatus.textContent = (mixInput.files.length && !mixes) || (iniInput.files.length && !ini) || (!clearEnglish.hidden && !english)

@@ -106,11 +106,37 @@ body { margin: 0; }
 
 .import-panel {
   width: min(760px, calc(100% - 36px));
-  margin: 24px auto 14px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
+  margin: 14px auto;
+  padding: 0 16px;
+  border: 2px solid var(--groove);
+  background: var(--panel);
+  box-shadow: inset 1px 1px var(--rim), inset -1px -1px var(--groove);
 }
-
+.import-panel[open] { padding-bottom: 14px; }
+.import-panel > summary {
+  margin: 0 -16px;
+  padding: 8px 12px;
+  border: 2px outset var(--rim);
+  font-size: 14px;
+  background: repeating-linear-gradient(0deg, #0001 0 1px, transparent 1px 3px), var(--steel);
+}
+#file-count {
+  float: right;
+  padding: 1px 6px;
+  color: #b9eed8;
+  background: #10231f;
+  border: 1px inset var(--rim);
+  font: 12px/1.35 Consolas, "Microsoft YaHei", sans-serif;
+}
+.import-panel label b {
+  margin-right: 5px;
+  padding: 1px 5px;
+  background: var(--accent-panel);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  font: bold 13px Consolas, monospace;
+}
+.import-panel label { color: var(--text); line-height: 1.7; }
 .import-panel summary { cursor: pointer; font-weight: bold; }
 .import-panel p { margin: 10px 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .import-panel input {
@@ -122,23 +148,35 @@ body { margin: 0; }
 }
 .import-optional { font-size: 13px; }
 .import-optional summary { margin-bottom: 6px; font-weight: normal; }
-.import-actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.import-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 3px double var(--line);
+}
+#import-button { min-width: 108px; }
+#import-button:enabled { border-color: var(--accent); }
 .import-actions p { margin: 0; }
 .file-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
   gap: 3px 22px;
-  padding: 7px 10px;
+  padding: 7px 12px;
   margin: 6px 0;
-  border: 2px inset var(--steel-light);
-  background: #101c1c;
+  border: 3px inset var(--rim);
+  background: repeating-linear-gradient(0deg, #0002 0 1px, transparent 1px 3px), #101c1c;
+  box-shadow: inset 0 0 10px #040808;
   color: #d5e3dc;
   font: 13px/1.7 Consolas, monospace;
 }
 .file-list li { display: flex; align-items: center; gap: 8px; color: #adb9b8; }
 .file-list li::before { content: ''; width: 7px; height: 7px; background: currentColor; border: 1px solid #060b0b; }
 .file-list span { margin-left: auto; font: 12px "Microsoft YaHei", sans-serif; }
+.file-list [data-state="idle"]::before { background: #48615a; }
 .file-list [data-state="ready"] { color: #82e7ac; }
+.file-list [data-state="ready"]::before { box-shadow: 0 0 4px currentColor; }
 .file-list [data-state="error"] { color: #ffbd75; }
 .import-panel input::file-selector-button {
   background: var(--steel);
